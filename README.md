@@ -4,6 +4,10 @@ Connects **ERP orders**, **carrier tracking webhooks**, and **billing invoices**
 
 Built for the **SwiftShip Logistics** Forward Deployed Engineer assignment.
 
+**Live App:** https://ship-happens-ten.vercel.app/  
+**Walkthrough Video:** https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing  
+**Additional Initiative (Antbox Website):** https://antbox-woad.vercel.app/
+
 ---
 
 ## Features
@@ -97,7 +101,3 @@ Open `http://127.0.0.1:5173/`. Vite automatically proxies `/api` and `/health` t
 
 ### System Design
 ![Ship Happens System Design](docs/assets/system-design.jpg)
-
-## Live Links
-- **Live App (Frontend + API):** https://ship-happens-ten.vercel.app/
-- **Walkthrough Video:** https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing

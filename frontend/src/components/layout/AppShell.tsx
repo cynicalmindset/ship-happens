@@ -18,7 +18,13 @@ import {
   ChevronRight,
   Download,
   Bell,
+  PlayCircle,
+  ExternalLink,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react"
+
+const LIVE_DEMO_URL = "https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing"
 import { cn, formatRelativeTime } from "@/lib/utils"
 import { useLanguage, type TranslationKey } from "@/lib/i18n"
 import type { DashboardSummary, NavRoute } from "@/types/api"
@@ -74,6 +80,25 @@ export function AppShell({
 }) {
   const { lang, toggleLang, t } = useLanguage()
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  const [collapsed, setCollapsed] = React.useState<boolean>(() => {
+    try {
+      return localStorage.getItem("ship-happens-sidebar-collapsed") === "true"
+    } catch {
+      return false
+    }
+  })
+
+  const toggleCollapsed = React.useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem("ship-happens-sidebar-collapsed", String(next))
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+  }, [])
 
   const groups: NavGroup[] = [
     {
@@ -113,22 +138,48 @@ export function AppShell({
     setMobileOpen(false)
   }
 
-  const sidebarContent = (
+  const renderSidebarContent = (isCollapsed: boolean, showDesktopToggle: boolean) => (
     <div className="flex h-full flex-col bg-sidebar apple-glass text-sidebar-foreground">
-      {/* Name-only logo wordmark */}
-      <div className="px-5 pt-5 pb-4">
-        <span className="text-[17px] font-semibold tracking-[-0.03em] text-foreground select-none">
-          Ship Happens
-        </span>
+      {/* Header: wordmark + desktop close/open toggle */}
+      <div
+        className={cn(
+          "flex items-center pt-5 pb-4",
+          isCollapsed ? "justify-center px-2" : "justify-between gap-2 px-5"
+        )}
+      >
+        {!isCollapsed && (
+          <span className="text-[17px] font-semibold tracking-[-0.03em] text-foreground select-none truncate">
+            Ship Happens
+          </span>
+        )}
+        {showDesktopToggle && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            title={isCollapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
+            aria-label={isCollapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted hover:border-border transition-colors cursor-pointer"
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen className="h-[16px] w-[16px]" strokeWidth={1.75} />
+            ) : (
+              <PanelLeftClose className="h-[16px] w-[16px]" strokeWidth={1.75} />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Balanced nav sections */}
-      <nav className="flex-1 overflow-y-auto px-3 py-1 space-y-6">
-        {groups.map((group) => (
+      <nav className={cn("flex-1 overflow-y-auto py-1 space-y-5", isCollapsed ? "px-2" : "px-3")}>
+        {groups.map((group, groupIndex) => (
           <div key={group.title}>
-            <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
-              {group.title}
-            </div>
+            {isCollapsed ? (
+              groupIndex > 0 && <div className="mx-2 mb-3 border-t border-sidebar-border" />
+            ) : (
+              <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
+                {group.title}
+              </div>
+            )}
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon
@@ -137,9 +188,14 @@ export function AppShell({
                   <button
                     key={item.id}
                     type="button"
+                    title={isCollapsed ? item.label : undefined}
+                    aria-label={item.label}
                     onClick={() => handleSelect(item.id)}
                     className={cn(
-                      "group flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all cursor-pointer border",
+                      "group relative flex w-full items-center rounded-xl text-[13px] transition-all cursor-pointer border",
+                      isCollapsed
+                        ? "justify-center p-2"
+                        : "justify-between gap-2.5 px-3 py-2",
                       active
                         ? "bg-sidebar-active text-foreground font-semibold border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                         : "border-transparent text-sidebar-foreground font-medium hover:text-foreground hover:bg-muted"
@@ -153,9 +209,9 @@ export function AppShell({
                         )}
                         strokeWidth={active ? 2 : 1.75}
                       />
-                      <span className="truncate tracking-[-0.01em]">{item.label}</span>
+                      {!isCollapsed && <span className="truncate tracking-[-0.01em]">{item.label}</span>}
                     </span>
-                    {item.badge !== undefined && item.badge > 0 && (
+                    {!isCollapsed && item.badge !== undefined && item.badge > 0 && (
                       <span
                         className={cn(
                           "text-[10.5px] font-mono font-medium tabular-nums px-1.5 py-0.5 rounded-md",
@@ -167,6 +223,9 @@ export function AppShell({
                         {item.badge}
                       </span>
                     )}
+                    {isCollapsed && item.badge !== undefined && item.badge > 0 && (
+                      <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-foreground/70" />
+                    )}
                   </button>
                 )
               })}
@@ -176,36 +235,78 @@ export function AppShell({
 
         {/* Quick tools */}
         <div>
-          <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
-            {t("nav.group.tools")}
-          </div>
+          {isCollapsed ? (
+            <div className="mx-2 mb-3 border-t border-sidebar-border" />
+          ) : (
+            <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
+              {t("nav.group.tools")}
+            </div>
+          )}
           <div className="space-y-0.5">
+            <a
+              href={LIVE_DEMO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={isCollapsed ? t("nav.liveDemo") : undefined}
+              aria-label={t("nav.liveDemo")}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "group flex w-full items-center rounded-xl border border-border bg-card/60 text-[13px] font-medium text-foreground hover:bg-muted hover:border-border-strong transition-colors",
+                isCollapsed ? "justify-center p-2" : "justify-between gap-2.5 px-3 py-2"
+              )}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <PlayCircle className="h-[15px] w-[15px] shrink-0 text-foreground" strokeWidth={1.9} />
+                {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.liveDemo")}</span>}
+              </span>
+              {!isCollapsed && (
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.75} />
+              )}
+            </a>
             <button
               type="button"
+              title={isCollapsed ? t("nav.generateData") : undefined}
+              aria-label={t("nav.generateData")}
               onClick={() => {
                 setMobileOpen(false)
                 onOpenSimulator()
               }}
-              className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className={cn(
+                "group flex w-full items-center rounded-xl border border-transparent text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer",
+                isCollapsed ? "justify-center p-2" : "gap-2.5 px-3 py-2"
+              )}
             >
               <FlaskConical className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
-              <span className="truncate tracking-[-0.01em]">{t("nav.generateData")}</span>
+              {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.generateData")}</span>}
             </button>
             <button
               type="button"
+              title={isCollapsed ? t("nav.exportCsv") : undefined}
+              aria-label={t("nav.exportCsv")}
               onClick={onExportExceptions}
-              className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className={cn(
+                "group flex w-full items-center rounded-xl border border-transparent text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer",
+                isCollapsed ? "justify-center p-2" : "gap-2.5 px-3 py-2"
+              )}
             >
               <Download className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
-              <span className="truncate tracking-[-0.01em]">{t("nav.exportCsv")}</span>
+              {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.exportCsv")}</span>}
             </button>
           </div>
         </div>
       </nav>
 
       {/* Bottom operator chip with bunny avatar & live dot */}
-      <div className="px-4 py-3.5 border-t border-sidebar-border flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <div
+        className={cn(
+          "border-t border-sidebar-border flex items-center",
+          isCollapsed ? "justify-center px-2 py-3.5" : "justify-between gap-2.5 px-4 py-3.5"
+        )}
+      >
+        <div
+          className="flex items-center gap-2.5 min-w-0"
+          title={isCollapsed ? t("nav.opsAnalyst") : undefined}
+        >
           <div className="relative shrink-0">
             <img
               src="/avatar.jpg"
@@ -223,31 +324,40 @@ export function AppShell({
               )}
             />
           </div>
-          <div className="min-w-0 leading-tight">
-            <div className="text-[12.5px] font-semibold text-foreground truncate">{t("nav.opsAnalyst")}</div>
-            <div className="text-[10.5px] text-muted-foreground truncate">
-              {summary?.last_sync_at ? `${t("nav.synced")} ${formatRelativeTime(summary.last_sync_at)}` : t("nav.live")}
+          {!isCollapsed && (
+            <div className="min-w-0 leading-tight">
+              <div className="text-[12.5px] font-semibold text-foreground truncate">{t("nav.opsAnalyst")}</div>
+              <div className="text-[10.5px] text-muted-foreground truncate">
+                {summary?.last_sync_at ? `${t("nav.synced")} ${formatRelativeTime(summary.last_sync_at)}` : t("nav.live")}
+              </div>
             </div>
-          </div>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          title="Sync now"
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
-        >
-          <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
-        </button>
+        {!isCollapsed && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={refreshing}
+            title="Sync now"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+          </button>
+        )}
       </div>
     </div>
   )
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      {/* Desktop Fixed Sidebar — never detaches or clips on scroll */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[244px] flex-col border-r border-sidebar-border">
-        {sidebarContent}
+      {/* Desktop Fixed Sidebar — collapsible, never detaches or clips on scroll */}
+      <aside
+        className={cn(
+          "hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col border-r border-sidebar-border transition-[width] duration-200 ease-out",
+          collapsed ? "w-[68px]" : "w-[244px]"
+        )}
+      >
+        {renderSidebarContent(collapsed, true)}
       </aside>
 
       {/* Mobile Drawer Sidebar */}
@@ -266,13 +376,18 @@ export function AppShell({
             >
               <X className="h-3.5 w-3.5" />
             </button>
-            {sidebarContent}
+            {renderSidebarContent(false, false)}
           </aside>
         </div>
       )}
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-[244px] min-h-dvh">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col min-h-dvh transition-[padding] duration-200 ease-out",
+          collapsed ? "lg:pl-[68px]" : "lg:pl-[244px]"
+        )}
+      >
         {/* Translucent Apple-style Top Bar */}
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/80 apple-glass px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5 min-w-0">

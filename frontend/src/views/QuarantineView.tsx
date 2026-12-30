@@ -31,6 +31,7 @@ import {
 import { StatusBadge } from "@/components/shared/Badges"
 import { JsonBlock } from "@/components/shared/JsonViewer"
 import { useToast } from "@/components/shared/Toast"
+import { useLanguage } from "@/lib/i18n"
 
 const PAGE_SIZE = 20
 
@@ -46,6 +47,7 @@ export function QuarantineView({
   onExport: () => void
 }) {
   const { toast } = useToast()
+  const { t } = useLanguage()
   const [items, setItems] = React.useState<QuarantineRecord[]>([])
   const [allCounts, setAllCounts] = React.useState({
     total: 0,
@@ -321,15 +323,15 @@ export function QuarantineView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-foreground">
-            Quarantine
+            {t("quarantine.title")}
           </h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Inspect original raw payloads, fix invalid records, validate &amp; replay safely
+            {t("quarantine.subtitle")}
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={onExport}>
           <Download className="h-3.5 w-3.5" />
-          Export CSV
+          {t("nav.exportCsv")}
         </Button>
       </div>
 
@@ -368,7 +370,7 @@ export function QuarantineView({
       <div className="flex items-center gap-2.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
         <Lock className="h-3.5 w-3.5 shrink-0 text-foreground/70" />
         <span>
-          Quarantined and failed records are permanently preserved with their original payloads, rejection reasons, and full replay history. Nothing is silently deleted.
+          {t("quarantine.preservedNote")}
         </span>
       </div>
 

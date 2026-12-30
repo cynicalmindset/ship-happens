@@ -20,18 +20,19 @@ import {
   Bell,
 } from "lucide-react"
 import { cn, formatRelativeTime } from "@/lib/utils"
+import { useLanguage, type TranslationKey } from "@/lib/i18n"
 import type { DashboardSummary, NavRoute } from "@/types/api"
 import { Button } from "@/components/ui/primitives"
 
-export const NAV_LABELS: Record<NavRoute, { group: string; label: string }> = {
-  overview: { group: "Dashboard", label: "Overview" },
-  exceptions: { group: "Reconciliation", label: "Exceptions" },
-  orders: { group: "Reconciliation", label: "Orders" },
-  tracking: { group: "Reconciliation", label: "Tracking Events" },
-  invoices: { group: "Reconciliation", label: "Invoices" },
-  quarantine: { group: "Data Ops", label: "Quarantine" },
-  reports: { group: "Data Ops", label: "Reports & Export" },
-  "audit-log": { group: "Data Ops", label: "Audit Log" },
+export const NAV_LABELS: Record<NavRoute, { group: TranslationKey; label: TranslationKey }> = {
+  overview: { group: "nav.group.dashboard", label: "nav.overviewLabel" },
+  exceptions: { group: "nav.group.reconciliation", label: "nav.exceptions" },
+  orders: { group: "nav.group.reconciliation", label: "nav.orders" },
+  tracking: { group: "nav.group.reconciliation", label: "nav.trackingEvents" },
+  invoices: { group: "nav.group.reconciliation", label: "nav.invoices" },
+  quarantine: { group: "nav.group.dataOps", label: "nav.quarantine" },
+  reports: { group: "nav.group.dataOps", label: "nav.reports" },
+  "audit-log": { group: "nav.group.dataOps", label: "nav.auditLog" },
 }
 
 interface NavGroup {
@@ -71,35 +72,36 @@ export function AppShell({
   onExportExceptions: () => void
   children: React.ReactNode
 }) {
+  const { lang, toggleLang, t } = useLanguage()
   const [mobileOpen, setMobileOpen] = React.useState(false)
 
   const groups: NavGroup[] = [
     {
-      title: "Main Menu",
+      title: t("nav.group.main"),
       items: [
-        { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+        { id: "overview", label: t("nav.overview"), icon: LayoutDashboard },
         {
           id: "exceptions",
-          label: "Exceptions",
+          label: t("nav.exceptions"),
           icon: AlertTriangle,
           badge: summary?.total_exceptions || undefined,
         },
-        { id: "orders", label: "Orders", icon: Package },
-        { id: "tracking", label: "Tracking", icon: Radio },
-        { id: "invoices", label: "Invoices", icon: FileSpreadsheet },
+        { id: "orders", label: t("nav.orders"), icon: Package },
+        { id: "tracking", label: t("nav.tracking"), icon: Radio },
+        { id: "invoices", label: t("nav.invoices"), icon: FileSpreadsheet },
       ],
     },
     {
-      title: "Data Ops",
+      title: t("nav.group.dataOps"),
       items: [
         {
           id: "quarantine",
-          label: "Quarantine",
+          label: t("nav.quarantine"),
           icon: ShieldAlert,
           badge: summary?.open_quarantined_records || undefined,
         },
-        { id: "reports", label: "Reports & Export", icon: BarChart3 },
-        { id: "audit-log", label: "Audit Log", icon: History },
+        { id: "reports", label: t("nav.reports"), icon: BarChart3 },
+        { id: "audit-log", label: t("nav.auditLog"), icon: History },
       ],
     },
   ]
@@ -175,7 +177,7 @@ export function AppShell({
         {/* Quick tools */}
         <div>
           <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
-            Tools
+            {t("nav.group.tools")}
           </div>
           <div className="space-y-0.5">
             <button
@@ -187,7 +189,7 @@ export function AppShell({
               className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
               <FlaskConical className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
-              <span className="truncate tracking-[-0.01em]">Generate Data</span>
+              <span className="truncate tracking-[-0.01em]">{t("nav.generateData")}</span>
             </button>
             <button
               type="button"
@@ -195,7 +197,7 @@ export function AppShell({
               className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
             >
               <Download className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
-              <span className="truncate tracking-[-0.01em]">Export CSV</span>
+              <span className="truncate tracking-[-0.01em]">{t("nav.exportCsv")}</span>
             </button>
           </div>
         </div>
@@ -222,9 +224,9 @@ export function AppShell({
             />
           </div>
           <div className="min-w-0 leading-tight">
-            <div className="text-[12.5px] font-semibold text-foreground truncate">Ops Analyst</div>
+            <div className="text-[12.5px] font-semibold text-foreground truncate">{t("nav.opsAnalyst")}</div>
             <div className="text-[10.5px] text-muted-foreground truncate">
-              {summary?.last_sync_at ? `Synced ${formatRelativeTime(summary.last_sync_at)}` : "Live"}
+              {summary?.last_sync_at ? `${t("nav.synced")} ${formatRelativeTime(summary.last_sync_at)}` : t("nav.live")}
             </div>
           </div>
         </div>
@@ -285,10 +287,10 @@ export function AppShell({
             </Button>
             <div className="flex items-center gap-1.5 text-[13px] min-w-0">
               <span className="text-muted-foreground hidden sm:inline truncate">
-                {currentNav.group}
+                {t(currentNav.group)}
               </span>
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 hidden sm:inline shrink-0" />
-              <span className="font-semibold tracking-[-0.01em] text-foreground truncate">{currentNav.label}</span>
+              <span className="font-semibold tracking-[-0.01em] text-foreground truncate">{t(currentNav.label)}</span>
             </div>
           </div>
 
@@ -310,7 +312,7 @@ export function AppShell({
             >
               <span className="flex items-center gap-2">
                 <Search className="h-3.5 w-3.5" />
-                Search...
+                {t("nav.search")}
               </span>
               <kbd className="font-mono text-[10px] text-muted-foreground/80">
                 ⌘K
@@ -327,6 +329,16 @@ export function AppShell({
               {(summary?.status_counts?.OPEN ?? 0) > 0 && (
                 <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleLang}
+              title={t("common.switchLang")}
+              aria-label={t("common.switchLang")}
+              className="inline-flex h-8 px-2.5 items-center justify-center rounded-lg border border-border bg-card/60 text-[11.5px] font-semibold text-foreground hover:border-border-strong transition-colors cursor-pointer shrink-0"
+            >
+              {lang === "en" ? "हिं" : "EN"}
             </button>
 
             <button

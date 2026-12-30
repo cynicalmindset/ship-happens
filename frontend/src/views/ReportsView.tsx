@@ -22,6 +22,7 @@ import type { ReportSummary } from "@/types/api"
 import { formatCurrency, formatDateTime, formatNumber, humanizeExceptionType } from "@/lib/utils"
 import { Button, Card, ErrorBanner, Skeleton } from "@/components/ui/primitives"
 import { IconTile } from "@/components/shared/Badges"
+import { useLanguage } from "@/lib/i18n"
 
 export function ReportsView({
   refreshKey,
@@ -30,6 +31,7 @@ export function ReportsView({
   refreshKey: number
   onExport: (type: "exceptions" | "summary" | "orders" | "invoices" | "quarantine") => void
 }) {
+  const { t } = useLanguage()
   const [report, setReport] = React.useState<ReportSummary | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -110,16 +112,16 @@ export function ReportsView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
-            Reports &amp; Export
+            {t("reports.title")}
           </h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Executive exposure breakdown &amp; downloadable CSV exports
-            {report ? ` · Generated ${formatDateTime(report.generated_at)}` : ""}
+            {t("reports.subtitle")}
+            {report ? ` · ${formatDateTime(report.generated_at)}` : ""}
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={() => onExport("summary")}>
           <Download className="h-3.5 w-3.5" />
-          Export Financial Report
+          {t("nav.exportCsv")}
         </Button>
       </div>
 

@@ -2,6 +2,7 @@ import * as React from "react"
 import { api } from "@/lib/api"
 import type { DashboardSummary, NavRoute } from "@/types/api"
 import { ToastProvider, useToast } from "@/components/shared/Toast"
+import { LanguageProvider } from "@/lib/i18n"
 import { AppShell } from "@/components/layout/AppShell"
 import { CommandPalette } from "@/components/layout/CommandPalette"
 import { ExceptionDrawer } from "@/components/exceptions/ExceptionDrawer"
@@ -202,8 +203,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ToastProvider>
-      <AppContent />
-    </ToastProvider>
+    <LanguageProvider>
+      <ToastProvider>
+        <AppContent />
+      </ToastProvider>
+    </LanguageProvider>
   )
 }

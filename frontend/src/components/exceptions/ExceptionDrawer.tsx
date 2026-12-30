@@ -22,6 +22,7 @@ import { Button, Drawer, ErrorBanner, Skeleton, Textarea } from "@/components/ui
 import { StatusBadge, SeverityBadge, ExceptionTypeBadge } from "@/components/shared/Badges"
 import { JsonBlock } from "@/components/shared/JsonViewer"
 import { useToast } from "@/components/shared/Toast"
+import { useLanguage } from "@/lib/i18n"
 
 export function ExceptionDrawer({
   exceptionId,
@@ -33,6 +34,7 @@ export function ExceptionDrawer({
   onUpdated: () => void
 }) {
   const { toast } = useToast()
+  const { t } = useLanguage()
   const [data, setData] = React.useState<ExceptionDetailResponse | null>(null)
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -146,7 +148,7 @@ export function ExceptionDrawer({
           {/* Summary description */}
           <div className="rounded-xl border border-border bg-surface-subtle p-4">
             <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground mb-1">
-              Finding Summary
+              {t("drawer.findingSummary")}
             </div>
             <p className="text-[13px] leading-relaxed text-foreground">{exc.description}</p>
           </div>
@@ -157,7 +159,7 @@ export function ExceptionDrawer({
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-foreground shrink-0" />
                 <span className="text-[13px] font-semibold text-foreground">
-                  Why this happened
+                  {t("drawer.whyHappened")}
                 </span>
                 {explanation && (
                   <span
@@ -170,8 +172,8 @@ export function ExceptionDrawer({
                   >
                     <ShieldCheck className="h-3 w-3" />
                     {explanation.source === "llm"
-                      ? `LLM · Verified (${Math.round(explanation.grounding.score * 100)}%)`
-                      : "Template Fallback"}
+                      ? `${t("drawer.llmVerified")} (${Math.round(explanation.grounding.score * 100)}%)`
+                      : t("drawer.templateFallback")}
                   </span>
                 )}
               </div>
@@ -186,7 +188,7 @@ export function ExceptionDrawer({
                     onClick={() => handleExplain(false)}
                   >
                     <RefreshCw className={cn("h-3 w-3", explaining && "animate-spin")} />
-                    Regenerate
+                    {t("drawer.regenerate")}
                   </Button>
                 ) : (
                   <Button
@@ -197,7 +199,7 @@ export function ExceptionDrawer({
                     onClick={() => handleExplain(false)}
                   >
                     <Sparkles className="h-3 w-3" />
-                    {explaining ? "Analyzing..." : "Explain why"}
+                    {explaining ? t("drawer.analyzing") : t("drawer.explainWhy")}
                   </Button>
                 )}
               </div>
@@ -333,10 +335,10 @@ export function ExceptionDrawer({
 
           {/* Action Panel */}
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="text-xs font-semibold text-foreground">Resolution Workflow</div>
+                <div className="flex items-center justify-between">
+              <div className="text-xs font-semibold text-foreground">{t("drawer.workflow")}</div>
               <span className="text-[11px] text-muted-foreground">
-                Current: {humanizeStatus(exc.status)}
+                {humanizeStatus(exc.status)}
               </span>
             </div>
             <Textarea
@@ -354,7 +356,7 @@ export function ExceptionDrawer({
                 onClick={() => performAction("APPROVE_DISPUTE")}
               >
                 <Scale className="h-3.5 w-3.5" />
-                {acting === "APPROVE_DISPUTE" ? "Updating..." : "Approve Dispute"}
+                {acting === "APPROVE_DISPUTE" ? "..." : t("drawer.approveDispute")}
               </Button>
               <Button
                 variant="secondary"
@@ -363,7 +365,7 @@ export function ExceptionDrawer({
                 onClick={() => performAction("MARK_RESOLVED")}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {acting === "MARK_RESOLVED" ? "Updating..." : "Mark Resolved"}
+                {acting === "MARK_RESOLVED" ? "..." : t("drawer.markResolved")}
               </Button>
               <Button
                 variant="outline"
@@ -372,7 +374,7 @@ export function ExceptionDrawer({
                 onClick={() => performAction("ESCALATE")}
               >
                 <AlertTriangle className="h-3.5 w-3.5" />
-                {acting === "ESCALATE" ? "Updating..." : "Escalate"}
+                {acting === "ESCALATE" ? "..." : t("drawer.escalate")}
               </Button>
               {exc.status !== "OPEN" && (
                 <Button
@@ -382,7 +384,7 @@ export function ExceptionDrawer({
                   onClick={() => performAction("REOPEN")}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reopen
+                  {t("drawer.reopen")}
                 </Button>
               )}
             </div>

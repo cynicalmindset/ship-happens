@@ -16,9 +16,11 @@ import {
   Download,
   RefreshCw,
   ArrowRight,
+  Languages,
 } from "lucide-react"
 import type { NavRoute } from "@/types/api"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/lib/i18n"
 
 interface PaletteItem {
   id: string
@@ -48,6 +50,7 @@ export function CommandPalette({
   onRefresh: () => void
   onExport: (type: "exceptions" | "summary" | "orders" | "invoices" | "quarantine") => void
 }) {
+  const { t, toggleLang } = useLanguage()
   const [query, setQuery] = React.useState("")
   const [activeIndex, setActiveIndex] = React.useState(0)
 
@@ -64,13 +67,14 @@ export function CommandPalette({
       { id: "act-sim", group: "Actions", label: "Generate Data", hint: "Preview & import synthetic batch", icon: FlaskConical, onSelect: onOpenSimulator },
       { id: "act-refresh", group: "Actions", label: "Refresh Live Data", icon: RefreshCw, onSelect: onRefresh },
       { id: "act-theme", group: "Actions", label: theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode", icon: theme === "dark" ? Sun : Moon, onSelect: onToggleTheme },
+      { id: "act-lang", group: "Actions", label: t("common.switchLang"), hint: "EN / हिंदी", icon: Languages, onSelect: toggleLang },
       { id: "exp-exc", group: "Export CSV", label: "Export Exceptions CSV", icon: Download, onSelect: () => onExport("exceptions") },
       { id: "exp-sum", group: "Export CSV", label: "Export Financial Summary CSV", icon: Download, onSelect: () => onExport("summary") },
       { id: "exp-ord", group: "Export CSV", label: "Export Orders CSV", icon: Download, onSelect: () => onExport("orders") },
       { id: "exp-inv", group: "Export CSV", label: "Export Invoices CSV", icon: Download, onSelect: () => onExport("invoices") },
       { id: "exp-qua", group: "Export CSV", label: "Export Quarantine CSV", icon: Download, onSelect: () => onExport("quarantine") },
     ],
-    [onNavigate, onOpenSimulator, onRefresh, onToggleTheme, theme, onExport]
+    [onNavigate, onOpenSimulator, onRefresh, onToggleTheme, theme, onExport, t, toggleLang]
   )
 
   const filtered = React.useMemo(() => {

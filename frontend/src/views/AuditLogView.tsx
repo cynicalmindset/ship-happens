@@ -15,10 +15,12 @@ import {
   Tray,
 } from "@/components/ui/primitives"
 import { JsonModal } from "@/components/shared/JsonViewer"
+import { useLanguage } from "@/lib/i18n"
 
 const PAGE_SIZE = 30
 
 export function AuditLogView({ refreshKey }: { refreshKey: number }) {
+  const { t } = useLanguage()
   const [items, setItems] = React.useState<AuditLogRecord[]>([])
   const [total, setTotal] = React.useState(0)
   const [totalPages, setTotalPages] = React.useState(1)
@@ -70,9 +72,9 @@ export function AuditLogView({ refreshKey }: { refreshKey: number }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Audit Log</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">{t("audit.title")}</h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
-          Immutable operational trail of dispute actions, quarantine replays &amp; batch simulations
+          {t("audit.subtitle")}
         </p>
       </div>
 

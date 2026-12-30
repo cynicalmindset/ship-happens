@@ -29,6 +29,7 @@ import {
 } from "@/lib/utils"
 import { Button, Card, EmptyState, ErrorBanner, Input, Skeleton } from "@/components/ui/primitives"
 import { StatusBadge, MiniSparkline } from "@/components/shared/Badges"
+import { useLanguage } from "@/lib/i18n"
 
 type ChartTab = "carrier" | "sla" | "type"
 
@@ -86,6 +87,7 @@ export function OverviewView({
   onExport: (type: "exceptions" | "summary" | "orders" | "invoices" | "quarantine") => void
   onOpenSimulator: () => void
 }) {
+  const { t } = useLanguage()
   const [chartTab, setChartTab] = React.useState<ChartTab>("carrier")
   const [tableQuery, setTableQuery] = React.useState("")
 
@@ -203,22 +205,22 @@ export function OverviewView({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-foreground leading-tight">
-            Overview
+            {t("overview.title")}
           </h1>
           <p className="mt-1 text-[13.5px] text-muted-foreground">
             {summary?.last_sync_at
-              ? `Updated ${formatRelativeTime(summary.last_sync_at)}`
-              : "Logistics reconciliation & financial risk"}
+              ? `${t("overview.updated")} ${formatRelativeTime(summary.last_sync_at)}`
+              : t("overview.subtitle")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" onClick={onOpenSimulator}>
             <Plus className="h-3.5 w-3.5" />
-            Generate Data
+            {t("nav.generateData")}
           </Button>
           <Button variant="primary" onClick={() => onExport("summary")}>
             <Download className="h-3.5 w-3.5" />
-            Export
+            {t("overview.export")}
           </Button>
         </div>
       </div>
@@ -240,7 +242,7 @@ export function OverviewView({
             <Card className="overflow-hidden flex flex-col justify-between">
               <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
                 <div>
-                  <div className="text-[12.5px] font-medium text-muted-foreground">Total risk</div>
+                  <div className="text-[12.5px] font-medium text-muted-foreground">{t("overview.kpi.totalRisk")}</div>
                   <div className="mt-1.5 text-[28px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
                     {formatCompactCurrency(summary?.total_risk_cents ?? 0)}
                   </div>
@@ -248,7 +250,7 @@ export function OverviewView({
                 <MiniSparkline bars={carrierSpark} className="h-9 opacity-85" />
               </div>
               <div className="border-t border-border bg-surface-subtle/60 px-5 py-2.5 flex items-center justify-between text-[11.5px]">
-                <span className="text-muted-foreground">Confirmed billing</span>
+                <span className="text-muted-foreground">{t("overview.kpi.confirmedBilling")}</span>
                 <span className="font-semibold text-[var(--delta-positive)] tabular-nums">{billingPct}%</span>
               </div>
             </Card>
@@ -256,18 +258,18 @@ export function OverviewView({
             <Card className="overflow-hidden flex flex-col justify-between">
               <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
                 <div>
-                  <div className="text-[12.5px] font-medium text-muted-foreground">Exceptions</div>
+                  <div className="text-[12.5px] font-medium text-muted-foreground">{t("overview.kpi.exceptions")}</div>
                   <div className="mt-1.5 flex items-baseline gap-1.5">
                     <span className="text-[28px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
                       {formatNumber(summary?.total_exceptions ?? 0)}
                     </span>
-                    <span className="text-[12px] text-muted-foreground">cases</span>
+                    <span className="text-[12px] text-muted-foreground">{t("overview.kpi.cases")}</span>
                   </div>
                 </div>
                 <MiniSparkline bars={excSpark} className="h-9 opacity-85" />
               </div>
               <div className="border-t border-border bg-surface-subtle/60 px-5 py-2.5 flex items-center justify-between text-[11.5px]">
-                <span className="text-muted-foreground">Resolved</span>
+                <span className="text-muted-foreground">{t("overview.kpi.resolved")}</span>
                 <span className="font-semibold text-[var(--delta-positive)] tabular-nums">{resolvedCount}</span>
               </div>
             </Card>
@@ -275,18 +277,18 @@ export function OverviewView({
             <Card className="overflow-hidden flex flex-col justify-between">
               <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
                 <div>
-                  <div className="text-[12.5px] font-medium text-muted-foreground">Orders</div>
+                  <div className="text-[12.5px] font-medium text-muted-foreground">{t("overview.kpi.orders")}</div>
                   <div className="mt-1.5 flex items-baseline gap-1.5">
                     <span className="text-[28px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
                       {formatNumber(summary?.total_orders ?? 0)}
                     </span>
-                    <span className="text-[12px] text-muted-foreground">tracked</span>
+                    <span className="text-[12px] text-muted-foreground">{t("overview.kpi.tracked")}</span>
                   </div>
                 </div>
                 <MiniSparkline bars={[32, 54, 42, 74, 96, 62, 40]} className="h-9 opacity-85" />
               </div>
               <div className="border-t border-border bg-surface-subtle/60 px-5 py-2.5 flex items-center justify-between text-[11.5px]">
-                <span className="text-muted-foreground">Invoices matched</span>
+                <span className="text-muted-foreground">{t("overview.kpi.invoicesMatched")}</span>
                 <span className="font-semibold text-foreground tabular-nums">{summary?.total_invoices ?? 0}</span>
               </div>
             </Card>
@@ -294,18 +296,18 @@ export function OverviewView({
             <Card className="overflow-hidden flex flex-col justify-between">
               <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
                 <div>
-                  <div className="text-[12.5px] font-medium text-muted-foreground">SLA breach rate</div>
+                  <div className="text-[12.5px] font-medium text-muted-foreground">{t("overview.kpi.slaBreachRate")}</div>
                   <div className="mt-1.5 flex items-baseline gap-1.5">
                     <span className="text-[28px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
                       {breachPct}%
                     </span>
-                    <span className="text-[12px] text-muted-foreground">{summary?.sla_breaches ?? 0} late</span>
+                    <span className="text-[12px] text-muted-foreground">{summary?.sla_breaches ?? 0} {t("overview.kpi.late")}</span>
                   </div>
                 </div>
                 <MiniSparkline bars={[22, 34, 48, 86, 60, 48, 28]} className="h-9 opacity-85" />
               </div>
               <div className="border-t border-border bg-surface-subtle/60 px-5 py-2.5 flex items-center justify-between text-[11.5px]">
-                <span className="text-muted-foreground">Open quarantine</span>
+                <span className="text-muted-foreground">{t("overview.kpi.openQuarantine")}</span>
                 <span className="font-semibold text-foreground tabular-nums">{summary?.open_quarantined_records ?? 0}</span>
               </div>
             </Card>
@@ -320,9 +322,9 @@ export function OverviewView({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <div className="text-[13px] font-medium text-muted-foreground">
-                {chartTab === "carrier" && "Exposure by carrier"}
-                {chartTab === "sla" && "SLA performance"}
-                {chartTab === "type" && "Exception volume"}
+                {chartTab === "carrier" && t("overview.chart.carrier")}
+                {chartTab === "sla" && t("overview.chart.sla")}
+                {chartTab === "type" && t("overview.chart.type")}
               </div>
               <div className="mt-1 text-[24px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
                 {chartHeadline}
@@ -333,9 +335,9 @@ export function OverviewView({
             <div className="inline-flex items-center rounded-full bg-secondary p-1 self-start sm:self-auto">
               {(
                 [
-                  { id: "carrier", label: "Carrier" },
-                  { id: "sla", label: "SLA" },
-                  { id: "type", label: "Type" },
+                  { id: "carrier", label: t("overview.tab.carrier") },
+                  { id: "sla", label: t("overview.tab.sla") },
+                  { id: "type", label: t("overview.tab.type") },
                 ] as const
               ).map((tab) => (
                 <button
@@ -525,7 +527,7 @@ export function OverviewView({
         {/* Breakdown Card */}
         <Card className="xl:col-span-4 p-6 flex flex-col justify-between gap-6">
           <div>
-            <div className="text-[13px] font-medium text-muted-foreground">Confirmed billing</div>
+            <div className="text-[13px] font-medium text-muted-foreground">{t("overview.breakdown.title")}</div>
             <div className="mt-1 text-[24px] font-semibold tracking-[-0.03em] text-foreground tabular-nums leading-none">
               {formatCurrency(summary?.confirmed_billing_exposure_cents ?? 0)}
             </div>
@@ -562,7 +564,7 @@ export function OverviewView({
             onClick={() => onNavigate("reports")}
             className="flex items-center justify-between pt-3 border-t border-border text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
-            <span>View full report</span>
+            <span>{t("overview.breakdown.viewReport")}</span>
             <ChevronRight className="h-4 w-4" />
           </button>
         </Card>
@@ -572,7 +574,7 @@ export function OverviewView({
       <Card className="overflow-hidden">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-4 border-b border-border">
           <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-foreground">
-            Recent exceptions
+            {t("overview.recent.title")}
           </h2>
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="relative flex-1 sm:flex-initial sm:w-52 min-w-0">
@@ -580,7 +582,7 @@ export function OverviewView({
               <Input
                 value={tableQuery}
                 onChange={(e) => setTableQuery(e.target.value)}
-                placeholder="Filter"
+                placeholder={t("overview.recent.filter")}
                 className="pl-8 h-8 rounded-full text-[12.5px]"
               />
             </div>
@@ -589,7 +591,7 @@ export function OverviewView({
               onClick={() => onNavigate("exceptions")}
               className="text-[12.5px] font-medium text-muted-foreground hover:text-foreground whitespace-nowrap transition-colors cursor-pointer"
             >
-              See all
+              {t("overview.recent.seeAll")}
             </button>
           </div>
         </div>
@@ -598,11 +600,11 @@ export function OverviewView({
           <table className="w-full text-left text-[13px]">
             <thead>
               <tr className="border-b border-border text-[11.5px] font-medium text-muted-foreground">
-                <th className="py-3 px-6">Order</th>
-                <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Carrier</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Impact</th>
+                <th className="py-3 px-6">{t("table.order")}</th>
+                <th className="py-3 px-4">{t("table.type")}</th>
+                <th className="py-3 px-4">{t("table.carrier")}</th>
+                <th className="py-3 px-4">{t("table.status")}</th>
+                <th className="py-3 px-4 text-right">{t("table.impact")}</th>
                 <th className="py-3 px-6 w-10" />
               </tr>
             </thead>
@@ -661,10 +663,10 @@ export function OverviewView({
       {/* Quiet Pipeline Links */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { title: "Orders", count: summary?.total_orders ?? 0, icon: Package, route: "orders" as NavRoute },
-          { title: "Tracking", count: summary?.total_tracking_events ?? 0, icon: Radio, route: "tracking" as NavRoute },
-          { title: "Invoices", count: summary?.total_invoices ?? 0, icon: FileSpreadsheet, route: "invoices" as NavRoute },
-          { title: "Quarantine", count: summary?.open_quarantined_records ?? 0, icon: ShieldAlert, route: "quarantine" as NavRoute },
+          { title: t("nav.orders"), count: summary?.total_orders ?? 0, icon: Package, route: "orders" as NavRoute },
+          { title: t("nav.tracking"), count: summary?.total_tracking_events ?? 0, icon: Radio, route: "tracking" as NavRoute },
+          { title: t("nav.invoices"), count: summary?.total_invoices ?? 0, icon: FileSpreadsheet, route: "invoices" as NavRoute },
+          { title: t("nav.quarantine"), count: summary?.open_quarantined_records ?? 0, icon: ShieldAlert, route: "quarantine" as NavRoute },
         ].map((tile) => {
           const Icon = tile.icon
           return (
@@ -679,7 +681,7 @@ export function OverviewView({
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-semibold text-foreground">{tile.title}</div>
                   <div className="text-[12px] text-muted-foreground tabular-nums">
-                    {formatNumber(tile.count)} records
+                    {formatNumber(tile.count)} {t("overview.records")}
                   </div>
                 </div>
               </div>

@@ -15,6 +15,7 @@ import {
   Tray,
 } from "@/components/ui/primitives"
 import { ExceptionTypeBadge, SeverityBadge, StatusBadge } from "@/components/shared/Badges"
+import { useLanguage } from "@/lib/i18n"
 
 const PAGE_SIZE = 20
 
@@ -29,6 +30,7 @@ export function ExceptionsView({
   onSelectException: (id: number) => void
   onExport: () => void
 }) {
+  const { t } = useLanguage()
   const [items, setItems] = React.useState<ExceptionBrief[]>([])
   const [total, setTotal] = React.useState(0)
   const [totalPages, setTotalPages] = React.useState(1)
@@ -103,14 +105,14 @@ export function ExceptionsView({
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Exceptions</h1>
+          <h1 className="text-[22px] font-semibold tracking-tight text-foreground">{t("exceptions.title")}</h1>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Investigate billing overcharges, SLA breaches, stalled shipments &amp; orphan conflicts
+            {t("exceptions.subtitle")}
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={onExport}>
           <Download className="h-3.5 w-3.5" />
-          Export CSV
+          {t("nav.exportCsv")}
         </Button>
       </div>
 

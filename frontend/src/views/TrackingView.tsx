@@ -15,10 +15,12 @@ import {
   Tray,
 } from "@/components/ui/primitives"
 import { JsonModal } from "@/components/shared/JsonViewer"
+import { useLanguage } from "@/lib/i18n"
 
 const PAGE_SIZE = 25
 
 export function TrackingView({ refreshKey }: { refreshKey: number }) {
+  const { t } = useLanguage()
   const [items, setItems] = React.useState<TrackingEventRecord[]>([])
   const [total, setTotal] = React.useState(0)
   const [totalPages, setTotalPages] = React.useState(1)
@@ -70,9 +72,9 @@ export function TrackingView({ refreshKey }: { refreshKey: number }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Tracking Events</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">{t("tracking.title")}</h1>
         <p className="mt-0.5 text-[13px] text-muted-foreground">
-          Ingested carrier milestone scans, timestamps &amp; unmatched orphan tracking records
+          {t("tracking.subtitle")}
         </p>
       </div>
 

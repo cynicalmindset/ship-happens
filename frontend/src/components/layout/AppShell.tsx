@@ -244,9 +244,9 @@ export function AppShell({
   )
 
   return (
-    <div className="flex min-h-dvh bg-background text-foreground">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-[244px] shrink-0 flex-col border-r border-sidebar-border sticky top-0 h-dvh">
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* Desktop Fixed Sidebar — never detaches or clips on scroll */}
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[244px] flex-col border-r border-sidebar-border">
         {sidebarContent}
       </aside>
 
@@ -272,9 +272,9 @@ export function AppShell({
       )}
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-[244px] min-h-dvh">
         {/* Translucent Apple-style Top Bar */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/80 apple-glass px-3.5 sm:px-5 lg:px-9">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/80 apple-glass px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5 min-w-0">
             <Button
               variant="ghost"
@@ -360,8 +360,8 @@ export function AppShell({
         </header>
 
         {/* Spacious Page Content */}
-        <main className="flex-1 min-w-0 px-3.5 py-5 sm:px-5 sm:py-6 lg:px-9 lg:py-8 overflow-x-clip">
-          <div className="mx-auto w-full max-w-[1360px]">{children}</div>
+        <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 overflow-x-clip">
+          <div className="w-full max-w-[1600px] mx-auto">{children}</div>
         </main>
       </div>
     </div>

@@ -1,0 +1,357 @@
+import * as React from "react"
+import {
+  LayoutDashboard,
+  AlertTriangle,
+  Package,
+  Radio,
+  FileSpreadsheet,
+  ShieldAlert,
+  BarChart3,
+  History,
+  Search,
+  Sun,
+  Moon,
+  RefreshCw,
+  FlaskConical,
+  Menu,
+  X,
+  ChevronRight,
+  Download,
+  Bell,
+} from "lucide-react"
+import { cn, formatRelativeTime } from "@/lib/utils"
+import type { DashboardSummary, NavRoute } from "@/types/api"
+import { Button } from "@/components/ui/primitives"
+
+export const NAV_LABELS: Record<NavRoute, { group: string; label: string }> = {
+  overview: { group: "Dashboard", label: "Overview" },
+  exceptions: { group: "Reconciliation", label: "Exceptions" },
+  orders: { group: "Reconciliation", label: "Orders" },
+  tracking: { group: "Reconciliation", label: "Tracking Events" },
+  invoices: { group: "Reconciliation", label: "Invoices" },
+  quarantine: { group: "Data Ops", label: "Quarantine" },
+  reports: { group: "Data Ops", label: "Reports & Export" },
+  "audit-log": { group: "Data Ops", label: "Audit Log" },
+}
+
+interface NavGroup {
+  title: string
+  items: {
+    id: NavRoute
+    label: string
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
+    badge?: number
+  }[]
+}
+
+export function AppShell({
+  route,
+  onRouteChange,
+  summary,
+  apiHealthy,
+  theme,
+  onToggleTheme,
+  onRefresh,
+  refreshing,
+  onOpenSearch,
+  onOpenSimulator,
+  onExportExceptions,
+  children,
+}: {
+  route: NavRoute
+  onRouteChange: (route: NavRoute) => void
+  summary: DashboardSummary | null
+  apiHealthy: boolean | null
+  theme: "light" | "dark"
+  onToggleTheme: () => void
+  onRefresh: () => void
+  refreshing: boolean
+  onOpenSearch: () => void
+  onOpenSimulator: () => void
+  onExportExceptions: () => void
+  children: React.ReactNode
+}) {
+  const [mobileOpen, setMobileOpen] = React.useState(false)
+
+  const groups: NavGroup[] = [
+    {
+      title: "Main Menu",
+      items: [
+        { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+        {
+          id: "exceptions",
+          label: "Exceptions",
+          icon: AlertTriangle,
+          badge: summary?.total_exceptions || undefined,
+        },
+        { id: "orders", label: "Orders", icon: Package },
+        { id: "tracking", label: "Tracking", icon: Radio },
+        { id: "invoices", label: "Invoices", icon: FileSpreadsheet },
+      ],
+    },
+    {
+      title: "Data Ops",
+      items: [
+        {
+          id: "quarantine",
+          label: "Quarantine",
+          icon: ShieldAlert,
+          badge: summary?.open_quarantined_records || undefined,
+        },
+        { id: "reports", label: "Reports & Export", icon: BarChart3 },
+        { id: "audit-log", label: "Audit Log", icon: History },
+      ],
+    },
+  ]
+
+  const currentNav = NAV_LABELS[route]
+
+  const handleSelect = (id: NavRoute) => {
+    onRouteChange(id)
+    setMobileOpen(false)
+  }
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col bg-sidebar apple-glass text-sidebar-foreground">
+      {/* Name-only logo wordmark */}
+      <div className="px-5 pt-5 pb-4">
+        <span className="text-[17px] font-semibold tracking-[-0.03em] text-foreground select-none">
+          Ship Happens
+        </span>
+      </div>
+
+      {/* Balanced nav sections */}
+      <nav className="flex-1 overflow-y-auto px-3 py-1 space-y-6">
+        {groups.map((group) => (
+          <div key={group.title}>
+            <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
+              {group.title}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon
+                const active = route === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelect(item.id)}
+                    className={cn(
+                      "group flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-[13px] transition-all cursor-pointer border",
+                      active
+                        ? "bg-sidebar-active text-foreground font-semibold border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                        : "border-transparent text-sidebar-foreground font-medium hover:text-foreground hover:bg-muted"
+                    )}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={cn(
+                          "h-[15px] w-[15px] shrink-0 transition-colors",
+                          active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+                        )}
+                        strokeWidth={active ? 2 : 1.75}
+                      />
+                      <span className="truncate tracking-[-0.01em]">{item.label}</span>
+                    </span>
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span
+                        className={cn(
+                          "text-[10.5px] font-mono font-medium tabular-nums px-1.5 py-0.5 rounded-md",
+                          active
+                            ? "bg-muted text-foreground"
+                            : "text-muted-foreground"
+                        )}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+
+        {/* Quick tools */}
+        <div>
+          <div className="px-3 pb-1.5 text-[11px] font-medium text-muted-foreground/80">
+            Tools
+          </div>
+          <div className="space-y-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                onOpenSimulator()
+              }}
+              className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            >
+              <FlaskConical className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
+              <span className="truncate tracking-[-0.01em]">Generate Data</span>
+            </button>
+            <button
+              type="button"
+              onClick={onExportExceptions}
+              className="group flex w-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            >
+              <Download className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
+              <span className="truncate tracking-[-0.01em]">Export CSV</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Bottom operator chip with bunny avatar & live dot */}
+      <div className="px-4 py-3.5 border-t border-sidebar-border flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative shrink-0">
+            <img
+              src="/avatar.jpg"
+              alt="Ops Analyst"
+              className="h-8 w-8 rounded-full object-cover ring-1 ring-border-strong"
+            />
+            <span
+              className={cn(
+                "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-sidebar",
+                apiHealthy === true
+                  ? "bg-emerald-500"
+                  : apiHealthy === false
+                    ? "bg-red-500"
+                    : "bg-muted-foreground"
+              )}
+            />
+          </div>
+          <div className="min-w-0 leading-tight">
+            <div className="text-[12.5px] font-semibold text-foreground truncate">Ops Analyst</div>
+            <div className="text-[10.5px] text-muted-foreground truncate">
+              {summary?.last_sync_at ? `Synced ${formatRelativeTime(summary.last_sync_at)}` : "Live"}
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={refreshing}
+          title="Sync now"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+        >
+          <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+        </button>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="flex min-h-dvh bg-background text-foreground">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex w-[244px] shrink-0 flex-col border-r border-sidebar-border sticky top-0 h-dvh">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Drawer Sidebar */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px] animate-fade-in"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 flex w-[264px] max-w-[82vw] flex-col border-r border-sidebar-border shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="absolute top-3 right-3 z-20 flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground cursor-pointer"
+              aria-label="Close navigation"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Translucent Apple-style Top Bar */}
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/80 apple-glass px-3.5 sm:px-5 lg:px-9">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation"
+            >
+              <Menu className="h-4 w-4" />
+            </Button>
+            <div className="flex items-center gap-1.5 text-[13px] min-w-0">
+              <span className="text-muted-foreground hidden sm:inline truncate">
+                {currentNav.group}
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 hidden sm:inline shrink-0" />
+              <span className="font-semibold tracking-[-0.01em] text-foreground truncate">{currentNav.label}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              title="Search (⌘K)"
+              aria-label="Search"
+              className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors cursor-pointer"
+            >
+              <Search className="h-[15px] w-[15px]" strokeWidth={1.75} />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="hidden md:flex items-center justify-between gap-6 h-8 w-56 rounded-lg border border-border bg-card/70 px-3 text-[12.5px] text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Search className="h-3.5 w-3.5" />
+                Search...
+              </span>
+              <kbd className="font-mono text-[10px] text-muted-foreground/80">
+                ⌘K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onRouteChange("exceptions")}
+              title="Open exceptions queue"
+              className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors cursor-pointer"
+            >
+              <Bell className="h-[15px] w-[15px]" strokeWidth={1.75} />
+              {(summary?.status_counts?.OPEN ?? 0) > 0 && (
+                <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label="Toggle theme"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors cursor-pointer"
+            >
+              {theme === "dark" ? <Sun className="h-[15px] w-[15px]" strokeWidth={1.75} /> : <Moon className="h-[15px] w-[15px]" strokeWidth={1.75} />}
+            </button>
+
+            <img
+              src="/avatar.jpg"
+              alt="Profile"
+              className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-border-strong ml-0.5"
+            />
+          </div>
+        </header>
+
+        {/* Spacious Page Content */}
+        <main className="flex-1 min-w-0 px-3.5 py-5 sm:px-5 sm:py-6 lg:px-9 lg:py-8 overflow-x-clip">
+          <div className="mx-auto w-full max-w-[1360px]">{children}</div>
+        </main>
+      </div>
+    </div>
+  )
+}

@@ -1,8 +1,8 @@
 {
   "version": 2,
+  "framework": "vite",
   "buildCommand": "cd frontend && npm ci && npm run build",
   "outputDirectory": "frontend/dist",
-  "installCommand": "echo 'Frontend dependencies installed in buildCommand'",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/health", "destination": "/api/index" },

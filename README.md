@@ -90,7 +90,14 @@ Open `http://127.0.0.1:5173/`. Vite automatically proxies `/api` and `/health` t
 - [Root Cause Analysis — Top 3 Exceptions](docs/ROOT_CAUSE_ANALYSIS.md)
 - [Ready-to-Send Carrier & Customer Emails](docs/CUSTOMER_EMAILS.md)
 
+## Screenshots
+
+### Operations Dashboard
+![Ship Happens Operations Dashboard](docs/assets/frontend-overview.png)
+
+### System Design
+![Ship Happens System Design](docs/assets/system-design.jpg)
+
 ## Live Links
-- **Frontend:** *(add deployed Vercel URL before submitting)*
-- **Backend API:** *(add deployed Render/Railway URL before submitting)*
-- **Walkthrough Video:** *(optional)*
+- **Live App (Frontend + API):** https://ship-happens-ten.vercel.app/
+- **Walkthrough Video:** https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing

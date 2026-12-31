@@ -5,7 +5,7 @@ Connects **ERP orders**, **carrier tracking webhooks**, and **billing invoices**
 Built for the **SwiftShip Logistics** Forward Deployed Engineer assignment.
 
 **Live App:** https://ship-happens-ten.vercel.app/  
-**Walkthrough Video:** https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing  
+**Walkthrough Video:** [Google Drive](https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing) · [Download/Watch MP4 (Repo)](docs/assets/demo.mp4)  
 **Additional Initiative (Antbox Website):** https://antbox-woad.vercel.app/
 
 ---
@@ -93,6 +93,13 @@ Open `http://127.0.0.1:5173/`. Vite automatically proxies `/api` and `/health` t
 - [Customer Handover Pack (VP of Operations)](docs/CUSTOMER_HANDOVER.md)
 - [Root Cause Analysis — Top 3 Exceptions](docs/ROOT_CAUSE_ANALYSIS.md)
 - [Ready-to-Send Carrier & Customer Emails](docs/CUSTOMER_EMAILS.md)
+
+## Demo Video
+
+- **[Watch / Download Walkthrough Video (MP4, 3m53s)](docs/assets/demo.mp4)**
+- **[Watch on Google Drive](https://drive.google.com/file/d/1ARVv2nUjKXYrkTmT81mQO0MP8uXpLXcc/view?usp=sharing)**
+
+Covers the Dashboard overview, exception investigation drawer with grounded LLM root-cause explanation (`Explain why`), resolution workflow, Light/Dark mode, English/Hindi localization, Orders, Tracking Events, Invoices (raw JSON inspector), Quarantine, Reports & CSV exports, Audit Log, Generate Data simulator, and the Excalidraw system design.
 
 ## Screenshots
 

@@ -29,6 +29,7 @@ import { cn, formatRelativeTime } from "@/lib/utils"
 import { useLanguage, type TranslationKey } from "@/lib/i18n"
 import type { DashboardSummary, NavRoute } from "@/types/api"
 import { Button } from "@/components/ui/primitives"
+import { PickleIcon } from "@/components/shared/PickleDrawer"
 
 export const NAV_LABELS: Record<NavRoute, { group: TranslationKey; label: TranslationKey }> = {
   overview: { group: "nav.group.dashboard", label: "nav.overviewLabel" },
@@ -63,6 +64,7 @@ export function AppShell({
   onOpenSearch,
   onOpenSimulator,
   onExportExceptions,
+  onOpenPickle,
   children,
 }: {
   route: NavRoute
@@ -76,6 +78,7 @@ export function AppShell({
   onOpenSearch: () => void
   onOpenSimulator: () => void
   onExportExceptions: () => void
+  onOpenPickle: () => void
   children: React.ReactNode
 }) {
   const { lang, toggleLang, t } = useLanguage()
@@ -243,26 +246,29 @@ export function AppShell({
             </div>
           )}
           <div className="space-y-0.5">
-            <a
-              href={LIVE_DEMO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={isCollapsed ? t("nav.liveDemo") : undefined}
-              aria-label={t("nav.liveDemo")}
-              onClick={() => setMobileOpen(false)}
+            <button
+              type="button"
+              title={isCollapsed ? t("nav.askPickle") : undefined}
+              aria-label={t("nav.askPickle")}
+              onClick={() => {
+                setMobileOpen(false)
+                onOpenPickle()
+              }}
               className={cn(
-                "group flex w-full items-center rounded-xl border border-border bg-card/60 text-[13px] font-medium text-foreground hover:bg-muted hover:border-border-strong transition-colors",
+                "group relative flex w-full items-center rounded-xl border border-border bg-card/60 text-[13px] font-medium text-foreground hover:bg-muted hover:border-border-strong transition-colors cursor-pointer",
                 isCollapsed ? "justify-center p-2" : "justify-between gap-2.5 px-3 py-2"
               )}
             >
               <span className="flex items-center gap-2.5 min-w-0">
-                <PlayCircle className="h-[15px] w-[15px] shrink-0 text-foreground" strokeWidth={1.9} />
-                {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.liveDemo")}</span>}
+                <PickleIcon className="h-[15px] w-[15px] shrink-0 text-foreground" />
+                {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.askPickle")}</span>}
               </span>
               {!isCollapsed && (
-                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.75} />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground shrink-0">
+                  bot
+                </span>
               )}
-            </a>
+            </button>
             <button
               type="button"
               title={isCollapsed ? t("nav.generateData") : undefined}
@@ -292,6 +298,26 @@ export function AppShell({
               <Download className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
               {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.exportCsv")}</span>}
             </button>
+            <a
+              href={LIVE_DEMO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={isCollapsed ? t("nav.liveDemo") : undefined}
+              aria-label={t("nav.liveDemo")}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "group flex w-full items-center rounded-xl border border-transparent text-[13px] font-medium text-sidebar-foreground hover:text-foreground hover:bg-muted transition-colors",
+                isCollapsed ? "justify-center p-2" : "justify-between gap-2.5 px-3 py-2"
+              )}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <PlayCircle className="h-[15px] w-[15px] shrink-0 text-muted-foreground group-hover:text-foreground" strokeWidth={1.75} />
+                {!isCollapsed && <span className="truncate tracking-[-0.01em]">{t("nav.liveDemo")}</span>}
+              </span>
+              {!isCollapsed && (
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70 group-hover:text-foreground transition-colors" strokeWidth={1.75} />
+              )}
+            </a>
           </div>
         </div>
       </nav>

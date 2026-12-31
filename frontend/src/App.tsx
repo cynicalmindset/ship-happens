@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout/AppShell"
 import { CommandPalette } from "@/components/layout/CommandPalette"
 import { ExceptionDrawer } from "@/components/exceptions/ExceptionDrawer"
 import { SimulatorModal } from "@/components/shared/SimulatorModal"
+import { PickleDrawer } from "@/components/shared/PickleDrawer"
 import { OverviewView } from "@/views/OverviewView"
 import { ExceptionsView } from "@/views/ExceptionsView"
 import { OrdersView } from "@/views/OrdersView"
@@ -38,6 +39,7 @@ function AppContent() {
   const [selectedExceptionId, setSelectedExceptionId] = React.useState<number | null>(null)
   const [commandOpen, setCommandOpen] = React.useState(false)
   const [simulatorOpen, setSimulatorOpen] = React.useState(false)
+  const [pickleOpen, setPickleOpen] = React.useState(false)
 
   // Apply theme class to <html>
   React.useEffect(() => {
@@ -126,6 +128,7 @@ function AppContent() {
         onOpenSearch={() => setCommandOpen(true)}
         onOpenSimulator={() => setSimulatorOpen(true)}
         onExportExceptions={() => handleExport("exceptions")}
+        onOpenPickle={() => setPickleOpen(true)}
       >
         {route === "overview" && (
           <OverviewView
@@ -196,6 +199,15 @@ function AppContent() {
         onOpenChange={setSimulatorOpen}
         onSimulated={handleRefreshAll}
         onNavigate={setRoute}
+      />
+
+      <PickleDrawer
+        open={pickleOpen}
+        onClose={() => setPickleOpen(false)}
+        summary={summary}
+        onNavigate={setRoute}
+        onOpenSimulator={() => setSimulatorOpen(true)}
+        onExport={handleExport}
       />
     </>
   )
